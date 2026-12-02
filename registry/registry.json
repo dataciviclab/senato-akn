@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "senato-akn",
   "source_repo": "dataciviclab/senato-akn",
-  "updated_at": "2026-11-27",
+  "updated_at": "2026-12-02",
   "gcs": {
     "clean": "year",
     "prefix": "senato-akn/"
@@ -26,7 +26,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 10048
+        "2026": 10060
       },
       "columns": [
         {
@@ -178,7 +178,7 @@
         "senato_corpus__mart_famiglie"
       ],
       "last_run": {
-        "at": "2026-11-27T21:33:04.748350+00:00",
+        "at": "2026-12-02T00:55:54.450063+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -202,7 +202,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 375098
+        "2026": 376568
       },
       "columns": [
         {
@@ -285,7 +285,7 @@
         "senato_dibattito__mart_dib_per_atto"
       ],
       "last_run": {
-        "at": "2026-11-27T21:33:07.303789+00:00",
+        "at": "2026-12-02T00:55:57.046419+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -308,7 +308,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 766605
+        "2026": 767310
       },
       "columns": [
         {
@@ -424,7 +424,7 @@
         "senato_emendamenti__mart_emendamenti_per_fase"
       ],
       "last_run": {
-        "at": "2026-11-27T21:33:14.465984+00:00",
+        "at": "2026-12-02T00:56:04.391856+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
