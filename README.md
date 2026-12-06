@@ -138,6 +138,11 @@ data/derived/     # parquet + manifest generati (gitignored, effimeri)
 .github/workflows/# test (CI), pipeline (estrazione → toolkit → GCS → registry)
 ```
 
+Il workflow `pipeline.yml` parte solo su `datasets/**`. Modifiche al parser
+(`senato_akn/`, `scripts/`) o al `Makefile` **non** rigenerano i dati pubblicati:
+dopo una fix che cambia l'output serve un dispatch manuale (o lo schedule
+mensile). La CI `test.yml` copre il codice.
+
 ## Licenza
 
 MIT — salvo la fonte originale (Senato della Repubblica, CC BY 3.0).
