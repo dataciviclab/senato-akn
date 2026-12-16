@@ -28,7 +28,28 @@ clean:
   read:
     source: auto
     mode: latest
-  required_columns: [fase, emend_id, tipologia, active_ref, text_len, text_preview, n_copie, n_atti_dir, n_atti_fase]
+  required_columns:
+    - fase
+    - atto_num
+    - emend_id
+    - tipologia
+    - document_id
+    - path
+    - legislatura
+    - work_date
+    - text_len
+    - text_preview
+    - FRBRsubtype
+    - FRBRnumber
+    - FRBRname
+    - active_ref
+    - active_ref_href
+    - work_uri
+    - doc_title
+    - text_integrale
+    - n_copie
+    - n_atti_dir
+    - n_atti_fase
   validate:
     not_null: [fase, emend_id, document_id]
     # una riga = un documento emendamento: (legislatura, fase, document_id).
@@ -55,19 +76,20 @@ mart:
   validate:
     table_rules:
       mart_emendamenti:
-        required_columns:
-          [legislatura, fase, emend_id, atto_num, n_atti_fase, tipologia,
-           work_date, text_preview, document_id, text_len]
+        required_columns: [legislatura, fase, emend_id, atto_num, n_atti_fase, tipologia, work_date, text_preview, document_id, text_len]
         primary_key: [legislatura, fase, emend_id]
+        not_null: [legislatura, fase, emend_id]
         min_rows: 100000
       mart_emendamenti_per_atto:
-        required_columns: [atto_num, n_emend, testo_totale, n_aula, n_commissione]
+        required_columns: [atto_num, n_emend, testo_totale, testo_medio, n_aula, n_commissione]
         primary_key: [atto_num]
+        not_null: [atto_num]
         min_rows: 100
       # chiave canonica: l'atto (fase S.NNN), non la directory Atto
       mart_emendamenti_per_fase:
-        required_columns: [legislatura, fase, n_emend, testo_totale, n_aula, n_commissione, n_target_distinti]
+        required_columns: [legislatura, fase, n_emend, testo_totale, testo_medio, n_aula, n_commissione, n_target_distinti, primo_emendamento, ultimo_emendamento, n_atti_fase]
         primary_key: [legislatura, fase]
+        not_null: [legislatura, fase]
         min_rows: 100
 
 validation:
