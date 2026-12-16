@@ -2,8 +2,8 @@
 --
 -- Stesso grano del clean (una riga per documento, PK `path`), ma senza le
 -- colonne pesanti (`text_integrale`, `proponenti`, `sezioni`, `speakers`):
--- i consumer che costruiscono nodi/archi (legal-graph) leggono ~1 MB invece
--- dei ~32 MB del clean, e non dipendono dal testo che non usano.
+-- i consumer che costruiscono nodi/archi (legal-graph) leggono ~0,7 MB invece
+-- dei ~33 MB del clean, e non dipendono dal testo che non usano.
 --
 -- I mart analitici restano `mart_per_atto` / `mart_per_legislatura` /
 -- `mart_famiglie`; questo è il contratto leggero a grano documento.

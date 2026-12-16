@@ -2,7 +2,7 @@
 
 Il clean deduplica già le copie del resoconto sotto più directory `Atto` e
 dichiara `n_copie`/`n_atti_dir`; il mart espone gli stessi metadati più
-l'anteprima ≤240 char, senza `text_intervento` (~82 MB su ~92 MB del clean).
+l'anteprima ≤240 char, senza `text_intervento` (~7 MB invece dei ~61 MB del clean).
 """
 
 from __future__ import annotations

@@ -13,7 +13,8 @@
 -- L'identità dell'intervento è `(legislatura, document_id, senatore_id,
 -- ordine_intervento)`: si tiene il `path` minore come rappresentante e si
 -- espongono `n_copie` / `n_atti_dir` (come per gli emendamenti). Senza questo
--- dedup il clean aveva ~3× righe (372.131 su 126.430 interventi canonici).
+-- dedup il clean aveva ~3× righe; nello snapshot locale corrente: 122.517
+-- interventi canonici (fino a 31 copie dello stesso intervento).
 --
 -- Bridge osr:Persona: senatore_id è il numero dell'URI osr:Persona/N
 -- (risolto dal parser dal blocco references) — la STESSA chiave di
@@ -25,7 +26,7 @@
 -- atto_dir, file_name, raw_url, work_uri, expression_uri, manifestation_uri,
 -- work_date (→ data_seduta), expression_date, manifestation_date, doc_title,
 -- short_title, articles_count, doc_type,
--- speakers (unnestato), legislatura (perimetro XIX), famiglie per doc.
+-- speakers (unnestato), legislatura (Leg17-Leg19), famiglie per doc.
 --
 -- `text_preview` NON è un passthrough del raw: quello è a livello documento
 -- (incipit del resoconto), mentre la riga qui è l'intervento. L'anteprima è

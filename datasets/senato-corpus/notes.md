@@ -34,7 +34,7 @@
   esclusive (un documento può avere più famiglie).
 - `mart_documenti` è il contratto leggero a grano documento: 24 colonne di
   metadati, senza `text_integrale`, `proponenti`, `sezioni` e `speakers`
-  (~1 MB invece dei ~32 MB del clean); i mart analitici restano
+  (~0,7 MB invece dei ~33 MB del clean); i mart analitici restano
   `mart_per_atto` / `mart_per_legislatura` / `mart_famiglie`.
 
 ## Cautele

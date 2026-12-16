@@ -4,7 +4,7 @@
 -- sull'identità `(legislatura, document_id, senatore_id, ordine_intervento)`
 -- e dichiara `n_copie`/`n_atti_dir`. Il mart espone gli stessi metadati più
 -- l'anteprima ≤240 char, senza `text_intervento`: i consumer che costruiscono
--- nodi/archi (legal-graph) leggono pochi MB invece dei ~92 MB del clean; il
+-- nodi/archi (legal-graph) leggono ~7 MB invece dei ~61 MB del clean; il
 -- testo completo resta nel clean `senato_dibattito`.
 --
 -- I mart analitici restano `mart_interventi_per_persona`,
