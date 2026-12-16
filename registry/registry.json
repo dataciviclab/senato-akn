@@ -26,7 +26,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 10060
+        "2026": 10074
       },
       "columns": [
         {
@@ -179,7 +179,7 @@
         "senato_corpus__mart_documenti"
       ],
       "last_run": {
-        "at": "2026-12-02T00:55:54.450063+00:00",
+        "at": "2026-12-16T22:40:46.681320+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -203,7 +203,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 376568
+        "2026": 128448
       },
       "columns": [
         {
@@ -297,7 +297,7 @@
         "senato_dibattito__mart_interventi"
       ],
       "last_run": {
-        "at": "2026-12-02T00:55:57.046419+00:00",
+        "at": "2026-12-16T22:40:49.357005+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -320,7 +320,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 767310
+        "2026": 767586
       },
       "columns": [
         {
@@ -436,7 +436,7 @@
         "senato_emendamenti__mart_emendamenti_per_fase"
       ],
       "last_run": {
-        "at": "2026-12-02T00:56:04.391856+00:00",
+        "at": "2026-12-16T22:40:56.112069+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
