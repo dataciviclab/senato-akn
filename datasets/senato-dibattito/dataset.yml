@@ -32,7 +32,23 @@ clean:
   read:
     source: auto
     mode: latest
-  required_columns: [tipologia, data_seduta, document_id, path, legislatura, senatore_id, persona_id, nome_oratore, ruolo, text_len, text_preview]
+  required_columns:
+    - tipologia
+    - data_seduta
+    - document_id
+    - path
+    - legislatura
+    - atto_num
+    - senatore_id
+    - persona_id
+    - nome_oratore
+    - ruolo
+    - ordine_intervento
+    - text_len
+    - text_preview
+    - text_intervento
+    - n_copie
+    - n_atti_dir
   validate:
     # Transizione raw→clean: cambio di granularità INTENZIONALE (documenti →
     # interventi, via UNNEST). Le 18 colonne rimosse sono i campi a livello
@@ -42,9 +58,9 @@ clean:
     # dello speech, non del resoconto): stessa colonna, altra granularità.
     transition:
       warn_removed_columns: false
-    not_null: [senatore_id, text_len]
-    # una riga = un intervento (path + ordine nello speech sequence)
-    primary_key: [path, senatore_id, ordine_intervento]
+    not_null: [legislatura, document_id, senatore_id, ordine_intervento, text_len]
+    # una riga = un intervento canonico: dedup copie sotto più directory Atto
+    primary_key: [legislatura, document_id, senatore_id, ordine_intervento]
     min_rows: 100000
 
 mart:
@@ -55,22 +71,36 @@ mart:
       sql: "sql/mart_dibattito_per_seduta.sql"
     - name: "mart_dib_per_atto"
       sql: "sql/mart_dib_per_atto.sql"
+    # contratto leggero a grano intervento: metadati + anteprima, senza testo
+    - name: "mart_interventi"
+      sql: "sql/mart_interventi.sql"
   required_tables:
     - "mart_interventi_per_persona"
+    - "mart_dibattito_per_seduta"
+    - "mart_dib_per_atto"
+    - "mart_interventi"
   validate:
     table_rules:
       mart_interventi_per_persona:
-        required_columns: [senatore_id, n_interventi, testo_totale, n_aula, n_commissione]
+        required_columns: [senatore_id, nome_oratore, n_interventi, testo_totale, n_sedute, n_aula, n_commissione]
         primary_key: [senatore_id]
+        not_null: [senatore_id]
         min_rows: 100
       mart_dibattito_per_seduta:
-        required_columns: [data_seduta, n_interventi, n_oratori, testo_totale]
+        required_columns: [data_seduta, n_interventi, n_oratori, testo_totale, n_canali]
         primary_key: [data_seduta]
+        not_null: [data_seduta]
         min_rows: 100
       mart_dib_per_atto:
         required_columns: [atto_num, n_interventi, n_oratori, testo_totale]
         primary_key: [atto_num]
+        not_null: [atto_num]
         min_rows: 100
+      mart_interventi:
+        required_columns: [tipologia, data_seduta, document_id, path, legislatura, atto_num, senatore_id, persona_id, nome_oratore, ruolo, ordine_intervento, text_len, text_preview, n_copie, n_atti_dir]
+        primary_key: [legislatura, document_id, senatore_id, ordine_intervento]
+        not_null: [legislatura, document_id, senatore_id, ordine_intervento]
+        min_rows: 100000
 
 validation:
   fail_on_error: true

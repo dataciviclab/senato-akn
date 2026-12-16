@@ -27,7 +27,35 @@ clean:
   read:
     source: auto
     mode: latest
-  required_columns: [atto_num, document_id, doc_title, work_date, tipologia, text_len, articles_count]
+  required_columns:
+    - atto_num
+    - fase
+    - legislatura
+    - tipologia
+    - doc_type
+    - document_id
+    - doc_title
+    - short_title
+    - famiglia
+    - work_date
+    - expression_date
+    - manifestation_date
+    - articles_count
+    - paragraphs_count
+    - text_len
+    - FRBRsubtype
+    - FRBRnumber
+    - FRBRname
+    - work_uri
+    - expression_uri
+    - manifestation_uri
+    - atto_dir
+    - doc_number_raw
+    - path
+    - proponenti
+    - sezioni
+    - speakers
+    - text_integrale
   validate:
     not_null: [atto_num, document_id]
     # una riga = un documento XML del corpus
@@ -43,26 +71,38 @@ mart:
       sql: "sql/mart_per_legislatura.sql"
     - name: "mart_famiglie"
       sql: "sql/mart_famiglie.sql"
+    # contratto leggero a grano documento: metadati senza testo integrale
+    - name: "mart_documenti"
+      sql: "sql/mart_documenti.sql"
   required_tables:
     - "mart_per_atto"
     - "mart_per_legislatura"
     - "mart_famiglie"
+    - "mart_documenti"
   validate:
     table_rules:
       mart_per_atto:
-        required_columns: [atto_num, fase, legislatura, n_documenti, testo_totale]
+        required_columns: [atto_num, fase, legislatura, tipologie, n_documenti, testo_totale, articoli_totali, data_primo_documento]
         primary_key: [atto_num]
+        not_null: [atto_num]
         min_rows: 1000
       mart_per_legislatura:
         required_columns: [legislatura, n_documenti, testo_totale, n_atti]
         primary_key: [legislatura]
+        not_null: [legislatura]
         min_rows: 3
       # una riga per famiglia, con `famiglia` esplosa dal valore multi-valore.
       # Le percentuali non sono esclusive (un documento può avere più famiglie).
       mart_famiglie:
         required_columns: [famiglia, n_documenti, testo_totale, pct_documenti, pct_testo]
         primary_key: [famiglia]
+        not_null: [famiglia]
         min_rows: 3
+      mart_documenti:
+        required_columns: [path, atto_num, fase, legislatura, tipologia, doc_type, document_id, doc_title, short_title, famiglia, work_date, expression_date, manifestation_date, articles_count, paragraphs_count, text_len, FRBRsubtype, FRBRnumber, FRBRname, work_uri, expression_uri, manifestation_uri, atto_dir, doc_number_raw]
+        primary_key: [path]
+        not_null: [path, atto_num, work_date]
+        min_rows: 1000
 
 validation:
   fail_on_error: true

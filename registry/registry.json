@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "senato-akn",
   "source_repo": "dataciviclab/senato-akn",
-  "updated_at": "2026-12-02",
+  "updated_at": "2026-12-16",
   "gcs": {
     "clean": "year",
     "prefix": "senato-akn/"
@@ -175,7 +175,8 @@
       "mart_refs": [
         "senato_corpus__mart_per_atto",
         "senato_corpus__mart_per_legislatura",
-        "senato_corpus__mart_famiglie"
+        "senato_corpus__mart_famiglie",
+        "senato_corpus__mart_documenti"
       ],
       "last_run": {
         "at": "2026-12-02T00:55:54.450063+00:00",
@@ -277,12 +278,23 @@
           "name": "text_intervento",
           "type": "VARCHAR",
           "role": "dimension"
+        },
+        {
+          "name": "n_copie",
+          "type": "BIGINT",
+          "role": "metric"
+        },
+        {
+          "name": "n_atti_dir",
+          "type": "BIGINT",
+          "role": "metric"
         }
       ],
       "mart_refs": [
         "senato_dibattito__mart_interventi_per_persona",
         "senato_dibattito__mart_dibattito_per_seduta",
-        "senato_dibattito__mart_dib_per_atto"
+        "senato_dibattito__mart_dib_per_atto",
+        "senato_dibattito__mart_interventi"
       ],
       "last_run": {
         "at": "2026-12-02T00:55:57.046419+00:00",
@@ -432,6 +444,16 @@
   ],
   "marts": [
     {
+      "slug": "senato_corpus__mart_documenti",
+      "dataset": "senato_corpus",
+      "table": "mart_documenti",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "path"
+      ]
+    },
+    {
       "slug": "senato_corpus__mart_famiglie",
       "dataset": "senato_corpus",
       "table": "mart_famiglie",
@@ -479,6 +501,19 @@
       "year": 2026,
       "primary_key": [
         "data_seduta"
+      ]
+    },
+    {
+      "slug": "senato_dibattito__mart_interventi",
+      "dataset": "senato_dibattito",
+      "table": "mart_interventi",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "legislatura",
+        "document_id",
+        "senatore_id",
+        "ordine_intervento"
       ]
     },
     {

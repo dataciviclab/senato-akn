@@ -17,15 +17,20 @@ struttura e contenuto dei testi — non solo per numero di atti.
 | **Disegni di legge** | ~7.700 `ddlpres` (Leg16–Leg19) |
 | **Messaggi e commissione** | ~1.350 `ddlmess` (Leg17–Leg19) + ~900 `ddlcomm` (Leg16–Leg19) |
 | **Emendamenti** | ~386.000 Aula (`emend`) + ~378.000 Commissione (`emendc`) |
-| **Dibattito** | ~370.000 interventi (Aula `resaula` + Commissione `sommcomm`) |
-| **Totale** | ≈1,14 milioni di righe pubblicate, ~11 GB di XML upstream |
+| **Dibattito** | ~122.500 interventi unici (Aula `resaula` + Commissione `sommcomm`; copie sotto più directory `Atto` deduplicate) |
+| **Totale** | ≈0,9 milioni di righe pubblicate, ~11 GB di XML upstream |
 
 Conteggi arrotondati: i valori puntuali dello snapshot corrente sono in
 [`registry/registry.json`](registry/registry.json) (`output_rows.clean`).
-Gli emendamenti sono deduplicati dalle copie che l'upstream replica in più
-directory `Atto` (−24% righe, fino a 57 copie sullo stesso documento); la
-`fase` (S.NNN) è la chiave dell'atto. Corpus e dibattito restano a livello di
-documento/intervento.
+Gli emendamenti e il dibattito sono deduplicati dalle copie che l'upstream
+replica in più directory `Atto` (−24% righe negli emendamenti, fino a 57
+copie; il dibattito passa da ~372k a ~122k interventi canonici con
+`n_copie`/`n_atti_dir` dichiarati); la `fase` (S.NNN) è la chiave dell'atto.
+Il corpus resta a livello documento. Per i consumer che non leggono il testo
+integrale ci sono due mart snelli: `mart_documenti` (metadati per documento,
+senza `text_integrale`) e `mart_interventi` (un intervento per
+`legislatura, document_id, senatore_id, ordine_intervento`, con anteprima
+≤240 char, senza `text_intervento`).
 
 La copertura non è uniforme: Leg14–15 hanno solo emendamenti, Leg16 14
 `ddlpres` e 9 `ddlcomm`, Leg17 ha 1 sola seduta d'Aula pubblicata (3 resoconti
