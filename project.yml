@@ -9,7 +9,7 @@ source:
   repo: AkomaNtosoBulkData
   url: https://github.com/SenatoDellaRepubblica/AkomaNtosoBulkData
   format: xml-akoma-ntoso
-  license: CC BY 3.0
+  license: CC BY 4.0
 
 scope:
   legislature: [Leg14, Leg15, Leg16, Leg17, Leg18, Leg19]
