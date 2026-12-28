@@ -150,7 +150,7 @@ mensile). La CI `test.yml` copre il codice.
 
 ## Licenza
 
-MIT — salvo la fonte originale (Senato della Repubblica, CC BY 3.0).
+MIT — salvo la fonte originale (Senato della Repubblica, CC BY 4.0; cfr. `LICENSE.MD` del repo upstream `SenatoDellaRepubblica/AkomaNtosoBulkData`).
 
 Progetto del [DataCivicLab](https://github.com/dataciviclab) — corpus-based
 autonomo, perché il formato XML Akoma Ntoso richiede un approccio diverso
