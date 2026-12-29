@@ -4,7 +4,7 @@ import re
 
 import streamlit as st
 from lab_connectors.formatters import fmt_num
-from sources import dedup_atti, load_mart, ordina_atti_per_emendamenti, query_clean
+from sources import dedup_atti, load_mart, ordina_atti_per_emendamenti
 
 # ── Selezione atto ─────────────────────────────────────────────────
 df_mart = load_mart("senato_corpus", "mart_per_atto")
@@ -41,30 +41,26 @@ def _label(atto: int) -> str:
 
 atto_num = int(st.selectbox("Seleziona atto", atti["atto_num"].tolist(), format_func=_label))
 
-# ── Query: corpus per atto_num, emendamenti per fase (chiave dell'atto) ──
-atto_corpus = query_clean("senato_corpus",
-    f"SELECT doc_title, tipologia, famiglia, work_date, text_len, "
-    f"articles_count, paragraphs_count "
-    f"FROM clean_input WHERE atto_num = {atto_num} LIMIT 1")
+# ── Dati: corpus per atto_num, emendamenti per fase (chiave dell'atto) ──
+df_documenti = load_mart("senato_corpus", "mart_documenti")
+atto_corpus = df_documenti[df_documenti["atto_num"] == atto_num].head(1)
 
-atto_dib = query_clean("senato_dibattito",
-    f"SELECT nome_oratore, senatore_id, tipologia, text_len, data_seduta "
-    f"FROM clean_input WHERE atto_num = {atto_num}")
+df_interventi = load_mart("senato_dibattito", "mart_interventi")
+atto_dib = df_interventi[df_interventi["atto_num"] == atto_num]
 
 fase_leg = fase_by_atto.get(atto_num)
 if fase_leg and re.fullmatch(r"S\.\d+", fase_leg[0]) and re.fullmatch(r"Leg\d+", fase_leg[1]):
-    emend_filter = f"fase = '{fase_leg[0]}' AND legislatura = '{fase_leg[1]}'"
+    df_emend = load_mart("senato_emendamenti", "mart_emendamenti_per_fase")
+    atto_emend = df_emend[
+        (df_emend["fase"] == fase_leg[0]) & (df_emend["legislatura"] == fase_leg[1])
+    ].copy()
 else:
     # snapshot senza `fase`: comportamento precedente (può essere incompleto
     # dopo la dedup delle copie upstream)
-    emend_filter = f"atto_num = {atto_num}"
-
-atto_emend = query_clean("senato_emendamenti",
-    f"SELECT COUNT(*) as n_emend, "
-    f"SUM(CASE WHEN tipologia='emend' THEN 1 ELSE 0 END) as n_aula, "
-    f"SUM(CASE WHEN tipologia='emendc' THEN 1 ELSE 0 END) as n_commissione, "
-    f"SUM(text_len) as testo_emend "
-    f"FROM clean_input WHERE {emend_filter}")
+    df_emend = load_mart("senato_emendamenti", "mart_emendamenti_per_atto")
+    atto_emend = df_emend[df_emend["atto_num"] == atto_num].copy()
+if "testo_totale" in atto_emend.columns:
+    atto_emend["testo_emend"] = atto_emend["testo_totale"]
 
 # ── Estrai dati ────────────────────────────────────────────────────
 if not atto_corpus.empty:

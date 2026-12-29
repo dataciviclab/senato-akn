@@ -1,8 +1,8 @@
 """Regression test sulla risoluzione dei path GCS della dashboard.
 
-Il bug che questi test proteggono: ``load_mart_table`` / ``query_clean``
-senza ``prefix`` risolvono ``gs://…/<slug>/<anno>/…``, ma i dataset sono
-pubblicati sotto ``gs://…/senato-akn/<slug>/<anno>/…`` → 404.
+Il bug che questi test proteggono: ``load_mart_table`` senza ``prefix``
+risolve ``gs://…/<slug>/<anno>/…``, ma i dataset sono pubblicati sotto
+``gs://…/senato-akn/<slug>/<anno>/…`` → 404. La dashboard legge solo MART.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from lab_connectors.gcs.paths import https_url
 
 def test_prefix_is_repo_slug() -> None:
     assert sources.PREFIX == "senato-akn/"
+    assert not hasattr(sources, "query_clean")
 
 
 @pytest.mark.parametrize(
@@ -65,20 +66,6 @@ def test_load_mart_passes_prefix(monkeypatch: pytest.MonkeyPatch) -> None:
     assert captured["kwargs"] == {"prefix": "senato-akn/", "fallback_remote": True}
 
 
-def test_query_clean_passes_prefix(monkeypatch: pytest.MonkeyPatch) -> None:
-    captured: dict[str, object] = {}
-
-    def fake_query(slug: str, sql: str, years: list[int], **kwargs: object):
-        captured.update(slug=slug, sql=sql, years=years, kwargs=kwargs)
-        return None
-
-    monkeypatch.setattr(sources, "_query_clean", fake_query)
-    sources.query_clean("senato_corpus", "SELECT 1 FROM clean_input", 2099)
-
-    assert captured["years"] == [2099]
-    assert captured["kwargs"] == {"prefix": "senato-akn/", "fallback_remote": True}
-
-
 def test_load_mart_usa_il_fallback_remote_di_lab_connectors(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -102,21 +89,6 @@ def test_load_mart_non_nasconde_altri_errori(monkeypatch: pytest.MonkeyPatch) ->
 
     with pytest.raises(RuntimeError, match="HTTP 500"):
         sources.load_mart("senato_corpus", "mart_famiglie", 2096)
-
-
-def test_query_clean_usa_il_fallback_remote_di_lab_connectors(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    captured: dict[str, object] = {}
-
-    def fake_query(slug: str, sql: str, years: list[int], **kwargs: object):
-        captured.update(slug=slug, sql=sql, years=years, kwargs=kwargs)
-        return "remote"
-
-    monkeypatch.setattr(sources, "_query_clean", fake_query)
-
-    assert sources.query_clean("senato_dibattito", "SELECT 1", 2095) == "remote"
-    assert captured["kwargs"] == {"prefix": "senato-akn/", "fallback_remote": True}
 
 
 def test_dedup_atti_tiene_una_riga_per_fase() -> None:
