@@ -4,7 +4,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 from lab_connectors.formatters import fmt_num
-from sources import load_mart, query_clean
+from sources import load_mart
 
 st.title("Emendamenti")
 st.markdown("Intensità emendativa per atto — split aula vs commissione.")
@@ -27,14 +27,17 @@ if df.empty:
     st.stop()
 
 # ── Arricchisci con il titolo dal corpus ───────────────────────────
+try:
+    df_documenti = load_mart("senato_corpus", "mart_documenti")
+except Exception:
+    df_documenti = pd.DataFrame(columns=["legislatura", "fase", "atto_num", "doc_title"])
+
 if per_fase:
-    df_titles = pd.DataFrame(columns=["legislatura", "fase", "doc_title"])
-    try:
-        df_titles = query_clean("senato_corpus",
-            "SELECT legislatura, fase, MIN(doc_title) AS doc_title "
-            "FROM clean_input WHERE fase IS NOT NULL GROUP BY 1, 2")
-    except Exception:
-        pass
+    df_titles = (
+        df_documenti.dropna(subset=["fase"])
+        .groupby(["legislatura", "fase"], as_index=False)["doc_title"]
+        .min()
+    )
     if not df_titles.empty:
         df = df.merge(df_titles, on=["legislatura", "fase"], how="left")
     df["label"] = df.apply(
@@ -43,9 +46,11 @@ if per_fase:
         axis=1,
     )
 else:
-    df_titles = query_clean("senato_corpus",
-        "SELECT atto_num, MIN(doc_title) AS doc_title FROM clean_input "
-        "WHERE atto_num IS NOT NULL GROUP BY atto_num")
+    df_titles = (
+        df_documenti.dropna(subset=["atto_num"])
+        .groupby("atto_num", as_index=False)["doc_title"]
+        .min()
+    )
     df = df.merge(df_titles, on="atto_num", how="left")
     df["label"] = df.apply(
         lambda r: f"S.{int(r['atto_num'])} — {str(r.get('doc_title', ''))[:50]}"

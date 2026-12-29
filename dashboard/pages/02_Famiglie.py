@@ -2,7 +2,7 @@
 
 import altair as alt
 import streamlit as st
-from sources import load_mart, query_clean
+from sources import load_mart
 
 st.title("📁 Famiglie Legislative")
 st.markdown("Distribuzione degli atti per famiglia legislativa — conteggio vs peso testuale.")
@@ -87,11 +87,10 @@ st.subheader("Top atti per famiglia")
 
 famiglia_sel = st.selectbox("Famiglia", df_fam["famiglia"].tolist())
 
-df_per_atto = query_clean(
-    "senato_corpus",
-    "SELECT atto_num, tipologia, doc_title, text_len, articles_count, famiglia "
-    "FROM clean_input WHERE famiglia IS NOT NULL AND famiglia != ''",
-)
+df_per_atto = load_mart("senato_corpus", "mart_documenti")
+df_per_atto = df_per_atto[
+    df_per_atto["famiglia"].notna() & (df_per_atto["famiglia"] != "")
+]
 df_filtered = df_per_atto[df_per_atto["famiglia"].str.contains(famiglia_sel, na=False)]
 
 if not df_filtered.empty:

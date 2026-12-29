@@ -22,7 +22,6 @@ from pathlib import Path
 
 import streamlit as st
 from lab_connectors.duckdb.queries import load_mart_table as _load_mart_table
-from lab_connectors.duckdb.queries import query_clean as _query_clean
 from lab_connectors.registry import Registry, latest_published_year
 
 # Prefisso GCS del repo — contratto: repo-slug.
@@ -93,10 +92,3 @@ def load_mart(slug: str, table: str, year: int | None = None):
     """
     year = year or published_year(slug)
     return _load_mart_table(slug, table, year, prefix=PREFIX, fallback_remote=True)
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def query_clean(slug: str, sql: str, year: int | None = None):
-    """Esegue SQL sul clean pubblicato (cached 1h)."""
-    year = year or published_year(slug)
-    return _query_clean(slug, sql, [year], prefix=PREFIX, fallback_remote=True)
