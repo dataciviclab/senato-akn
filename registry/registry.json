@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "senato-akn",
   "source_repo": "dataciviclab/senato-akn",
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-31",
   "gcs": {
     "clean": "year",
     "prefix": "senato-akn/"
@@ -26,7 +26,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 10074
+        "2026": 10103
       },
       "columns": [
         {
@@ -176,10 +176,13 @@
         "senato_corpus__mart_per_atto",
         "senato_corpus__mart_per_legislatura",
         "senato_corpus__mart_famiglie",
+        "senato_corpus__mart_per_tipologia",
+        "senato_corpus__mart_attivita_mensile",
+        "senato_corpus__mart_famiglie_legislatura",
         "senato_corpus__mart_documenti"
       ],
       "last_run": {
-        "at": "2026-12-16T22:40:46.681320+00:00",
+        "at": "2026-12-31T11:47:53.866110+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -203,7 +206,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 128448
+        "2026": 129861
       },
       "columns": [
         {
@@ -297,7 +300,7 @@
         "senato_dibattito__mart_interventi"
       ],
       "last_run": {
-        "at": "2026-12-16T22:40:49.357005+00:00",
+        "at": "2026-12-31T11:47:56.288521+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -320,7 +323,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 767586
+        "2026": 769961
       },
       "columns": [
         {
@@ -436,13 +439,25 @@
         "senato_emendamenti__mart_emendamenti_per_fase"
       ],
       "last_run": {
-        "at": "2026-12-16T22:40:56.112069+00:00",
+        "at": "2026-12-31T11:48:02.657592+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
     }
   ],
   "marts": [
+    {
+      "slug": "senato_corpus__mart_attivita_mensile",
+      "dataset": "senato_corpus",
+      "table": "mart_attivita_mensile",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "mese",
+        "legislatura",
+        "tipologia"
+      ]
+    },
     {
       "slug": "senato_corpus__mart_documenti",
       "dataset": "senato_corpus",
@@ -464,6 +479,18 @@
       ]
     },
     {
+      "slug": "senato_corpus__mart_famiglie_legislatura",
+      "dataset": "senato_corpus",
+      "table": "mart_famiglie_legislatura",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "legislatura",
+        "tipologia",
+        "famiglia"
+      ]
+    },
+    {
       "slug": "senato_corpus__mart_per_atto",
       "dataset": "senato_corpus",
       "table": "mart_per_atto",
@@ -481,6 +508,17 @@
       "year": 2026,
       "primary_key": [
         "legislatura"
+      ]
+    },
+    {
+      "slug": "senato_corpus__mart_per_tipologia",
+      "dataset": "senato_corpus",
+      "table": "mart_per_tipologia",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "legislatura",
+        "tipologia"
       ]
     },
     {
