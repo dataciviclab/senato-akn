@@ -71,6 +71,12 @@ mart:
       sql: "sql/mart_per_legislatura.sql"
     - name: "mart_famiglie"
       sql: "sql/mart_famiglie.sql"
+    - name: "mart_per_tipologia"
+      sql: "sql/mart_per_tipologia.sql"
+    - name: "mart_attivita_mensile"
+      sql: "sql/mart_attivita_mensile.sql"
+    - name: "mart_famiglie_legislatura"
+      sql: "sql/mart_famiglie_legislatura.sql"
     # contratto leggero a grano documento: metadati senza testo integrale
     - name: "mart_documenti"
       sql: "sql/mart_documenti.sql"
@@ -78,6 +84,9 @@ mart:
     - "mart_per_atto"
     - "mart_per_legislatura"
     - "mart_famiglie"
+    - "mart_per_tipologia"
+    - "mart_attivita_mensile"
+    - "mart_famiglie_legislatura"
     - "mart_documenti"
   validate:
     table_rules:
@@ -97,6 +106,21 @@ mart:
         required_columns: [famiglia, n_documenti, testo_totale, pct_documenti, pct_testo]
         primary_key: [famiglia]
         not_null: [famiglia]
+        min_rows: 3
+      mart_per_tipologia:
+        required_columns: [legislatura, tipologia, n_documenti, testo_totale, testo_medio, articoli_totali, articoli_medi]
+        primary_key: [legislatura, tipologia]
+        not_null: [legislatura, tipologia, n_documenti]
+        min_rows: 3
+      mart_attivita_mensile:
+        required_columns: [mese, legislatura, tipologia, n_documenti, testo_totale, testo_medio]
+        primary_key: [mese, legislatura, tipologia]
+        not_null: [mese, legislatura, tipologia, n_documenti]
+        min_rows: 10
+      mart_famiglie_legislatura:
+        required_columns: [legislatura, tipologia, famiglia, n_documenti, testo_totale, pct_documenti, pct_testo, rapporto]
+        primary_key: [legislatura, tipologia, famiglia]
+        not_null: [legislatura, tipologia, famiglia]
         min_rows: 3
       mart_documenti:
         required_columns: [path, atto_num, fase, legislatura, tipologia, doc_type, document_id, doc_title, short_title, famiglia, work_date, expression_date, manifestation_date, articles_count, paragraphs_count, text_len, FRBRsubtype, FRBRnumber, FRBRname, work_uri, expression_uri, manifestation_uri, atto_dir, doc_number_raw]
