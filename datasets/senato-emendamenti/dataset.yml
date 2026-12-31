@@ -94,6 +94,3 @@ mart:
 
 validation:
   fail_on_error: true
-
-duckdb:
-  memory_limit: "4GB"

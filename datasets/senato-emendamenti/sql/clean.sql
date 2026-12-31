@@ -17,34 +17,21 @@
 -- Sopravvive la riga con `atto_num` più basso (a parità, `path`): è
 -- deterministico ma arbitrario. Chi usa ancora `atto_num` deve saperlo:
 -- per l'attribuzione all'atto usare `fase` (+ `n_atti_fase` per il fallback).
+--
+-- Memoria: dedup e aggregazioni lavorano solo su chiavi/colonne leggere; il
+-- join finale su raw_input recupera text_integrale/text_preview e le altre
+-- colonne della riga vincente. Così la window non ordina/materializza il testo
+-- grande e il clean resta sotto il limite DuckDB di default anche su ~1M righe.
 
-WITH raw AS (
+WITH base AS (
     SELECT
-        'S.' || regexp_extract(work_uri, 'Emend/S/(\d+)', 1)    AS fase,
-        TRY_CAST(regexp_extract(atto_dir, 'Atto(\d+)', 1) AS BIGINT) AS atto_num,
-        normalize_string(FRBRnumber)                            AS emend_id,
-        normalize_string(tipologia)                             AS tipologia,
-        normalize_string(document_id)                           AS document_id,
+        path AS source_path,
         normalize_string(path)                                  AS path,
         normalize_string(legislatura)                           AS legislatura,
-        TRY_CAST(work_date AS DATE)                             AS work_date,
-        TRY_CAST(text_len AS BIGINT)                            AS text_len,
-        -- campi FRBR
-        normalize_string(FRBRsubtype)                           AS FRBRsubtype,
-        normalize_string(FRBRnumber)                            AS FRBRnumber,
-        normalize_string(FRBRname)                              AS FRBRname,
-        -- riferimento all'atto
-        normalize_string(active_ref)                            AS active_ref,
-        normalize_string(active_ref_href)                       AS active_ref_href,
-        -- URI canonici
-        normalize_string(work_uri)                              AS work_uri,
-        normalize_string(doc_title)                             AS doc_title,
-        -- anteprima ≤240 char del testo (già calcolata dal parser e presente
-        -- nella raw): i consumer che non leggono il testo pieno — liste,
-        -- evidenza degli edge — leggono solo questa colonna.
-        -- Stessa granularità della riga (documento emendamento).
-        LEFT(text_preview, 240)                                 AS text_preview,
-        text_integrale
+        'S.' || regexp_extract(work_uri, 'Emend/S/(\d+)', 1)   AS fase,
+        normalize_string(document_id)                           AS document_id,
+        normalize_string(FRBRnumber)                            AS emend_id,
+        TRY_CAST(regexp_extract(atto_dir, 'Atto(\d+)', 1) AS BIGINT) AS atto_num
     FROM raw_input
     WHERE work_uri LIKE '%/Emend/S/%'
       AND FRBRnumber IS NOT NULL
@@ -53,14 +40,14 @@ WITH raw AS (
       AND regexp_extract(work_uri, 'Emend/S/(\d+)', 1) != ''
 ),
 
-dedup AS (
+ranked AS (
     SELECT
         *,
         ROW_NUMBER() OVER (
             PARTITION BY legislatura, fase, document_id
             ORDER BY atto_num, path
         ) AS rn
-    FROM raw
+    FROM base
 ),
 
 copie AS (
@@ -70,7 +57,7 @@ copie AS (
         document_id,
         COUNT(*)                                AS n_copie,
         COUNT(DISTINCT atto_num)                AS n_atti_dir
-    FROM raw
+    FROM base
     GROUP BY 1, 2, 3
 ),
 
@@ -81,33 +68,48 @@ fasi AS (
         legislatura,
         fase,
         COUNT(DISTINCT atto_num)                AS n_atti_fase
-    FROM raw
+    FROM base
     GROUP BY 1, 2
+),
+
+vincitori AS (
+    SELECT
+        r.source_path,
+        r.legislatura,
+        r.fase,
+        r.atto_num,
+        r.emend_id,
+        r.document_id,
+        c.n_copie,
+        c.n_atti_dir,
+        f.n_atti_fase
+    FROM ranked r
+    JOIN copie c USING (legislatura, fase, document_id)
+    JOIN fasi f USING (legislatura, fase)
+    WHERE r.rn = 1
 )
 
 SELECT
-    d.fase,
-    d.atto_num,
-    d.emend_id,
-    d.tipologia,
-    d.document_id,
-    d.path,
-    d.legislatura,
-    d.work_date,
-    d.text_len,
-    d.text_preview,
-    d.FRBRsubtype,
-    d.FRBRnumber,
-    d.FRBRname,
-    d.active_ref,
-    d.active_ref_href,
-    d.work_uri,
-    d.doc_title,
-    d.text_integrale,
-    c.n_copie,
-    c.n_atti_dir,
-    f.n_atti_fase
-FROM dedup d
-JOIN copie c USING (legislatura, fase, document_id)
-JOIN fasi f USING (legislatura, fase)
-WHERE d.rn = 1
+    v.fase,
+    v.atto_num,
+    v.emend_id,
+    normalize_string(src.tipologia)             AS tipologia,
+    v.document_id,
+    normalize_string(src.path)                  AS path,
+    v.legislatura,
+    TRY_CAST(src.work_date AS DATE)             AS work_date,
+    TRY_CAST(src.text_len AS BIGINT)            AS text_len,
+    LEFT(src.text_preview, 240)                 AS text_preview,
+    normalize_string(src.FRBRsubtype)           AS FRBRsubtype,
+    normalize_string(src.FRBRnumber)            AS FRBRnumber,
+    normalize_string(src.FRBRname)              AS FRBRname,
+    normalize_string(src.active_ref)            AS active_ref,
+    normalize_string(src.active_ref_href)       AS active_ref_href,
+    normalize_string(src.work_uri)              AS work_uri,
+    normalize_string(src.doc_title)             AS doc_title,
+    src.text_integrale,
+    v.n_copie,
+    v.n_atti_dir,
+    v.n_atti_fase
+FROM vincitori v
+JOIN raw_input src ON src.path = v.source_path
