@@ -16,6 +16,12 @@
   Per tipologia: `ddlpres` 7.659, `ddlmess` 1.332, `ddlcomm` 899.
 - Mart: `mart_per_atto` (7.676), `mart_per_legislatura` (4), `mart_famiglie`
   (10), `mart_documenti` (9.890).
+- Mart aggiunti (2026-12-31): `mart_per_tipologia` (legislatura × tipologia:
+  n_documenti, testo_totale/medio, articoli totali/medi),
+  `mart_attivita_mensile` (mese YYYY-MM × legislatura × tipologia:
+  n_documenti, testo_totale/medio), `mart_famiglie_legislatura` (legislatura ×
+  tipologia × famiglia esplosa: n_documenti, testo_totale, quote non esclusive,
+  rapporto; replica il perimetro del finding principale).
 
 ## Grano e chiave
 
